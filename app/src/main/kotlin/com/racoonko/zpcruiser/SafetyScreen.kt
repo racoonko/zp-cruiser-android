@@ -1,14 +1,25 @@
 package com.racoonko.zpcruiser
 
-import android.content.Intent
-import android.net.Uri
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.racoonko.zpcruiser.data.BeachInfo
 
 @Composable
 fun SafetyScreen() {
@@ -17,51 +28,65 @@ fun SafetyScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("BEZPEČNOSŤ NA PRVOM MIESTE", style = MaterialTheme.typography.headlineMedium)
+        Text("Bezpečnosť pri vode", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            "V núdzi volajte tiesňovú linku. Tlačidlo otvorí vytáčanie čísla 112, hovor spustíte v telefóne.",
+            style = MaterialTheme.typography.bodyLarge,
+        )
 
-        // Big Red SOS Button
         Button(
-            onClick = {
-                val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:112"))
-                context.startActivity(intent)
-            },
-            colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Red),
-            modifier = Modifier.fillMaxWidth().height(80.dp)
+            onClick = { dialNumber(context, "112") },
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB3261E), contentColor = Color.White),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp),
         ) {
-            Text("🚨 SOS - Zavolať 112", style = MaterialTheme.typography.headlineSmall)
+            Text("SOS – vytočiť 112", style = MaterialTheme.typography.headlineSmall)
         }
 
-        // Quick Actions
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
-                // Send location via SMS (example)
-                val smsIntent = Intent(Intent.ACTION_SENDTO).apply {
-                    data = Uri.parse("smsto:")
-                    putExtra("sms_body", "SOS - som na Zlaté Piesky, pomôžte! Lokácia: https://maps.google.com/?q=48.1847,17.1894")
-                }
-                context.startActivity(smsIntent)
-            }) {
-                Text("📍 Poslať polohu")
-            }
+        OutlinedButton(
+            onClick = { dialNumber(context, "155") },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("Záchranná zdravotná služba 155")
+        }
+        OutlinedButton(
+            onClick = { dialNumber(context, BeachInfo.RECEPTION_PHONE) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("Recepcia areálu ${BeachInfo.RECEPTION_PHONE_DISPLAY}")
+        }
+        OutlinedButton(
+            onClick = { shareBeachLocation(context) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("Zdieľať polohu areálu")
+        }
+        Text(
+            "Aplikácia nezisťuje GPS polohu telefónu. Zdieľa sa adresa a mapa areálu Zlaté Piesky, aby ste ju mohli poslať blízkym alebo záchranárom.",
+            style = MaterialTheme.typography.bodySmall,
+        )
 
-            Button(onClick = { /* fake quick exit sound or screen flash */ }) {
-                Text("🏃 Quick Exit")
+        InfoCard(title = "Pravidlá jazera") {
+            BeachInfo.lakeSafety.forEach { rule ->
+                Text("• $rule")
+                Spacer(Modifier.height(6.dp))
             }
         }
 
-        // Safety Tips
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                Text("Základné pravidlá:", style = MaterialTheme.typography.titleMedium)
-                Text("• Consent je POVINNÝ")
-                Text("• Public sex = riziko polície")
-                Text("• Použi kondóm + testuj sa pravidelne")
-                Text("• Ak sa necítiš dobre — okamžite odíď")
-            }
+        InfoCard(title = "Upozornenie pre dospelých") {
+            Text(BeachInfo.naturistNotice)
+        }
+
+        InfoCard(title = "Súkromie") {
+            Text(
+                "Aplikácia nežiada polohu, kontakty ani telefón. Tiesňové volanie používa vytáčanie, nie automatický hovor. " +
+                    "Počasie sa sťahuje pre súradnice jazera zo služby Open-Meteo.",
+            )
         }
     }
 }

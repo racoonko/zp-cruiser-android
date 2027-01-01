@@ -1,0 +1,7 @@
+# Copy this file to local.properties (gitignored) and fill in values.
+# sdk.dir is required for local Android SDK builds.
+sdk.dir=/path/to/Android/Sdk
+
+# Optional Google Maps SDK key. Leave empty to use the OpenStreetMap fallback.
+# Restrict the key to this app's package name and SHA-1 in Google Cloud Console.
+MAPS_API_KEY=
